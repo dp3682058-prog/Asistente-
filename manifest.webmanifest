@@ -1,6 +1,6 @@
 {
-  "name": "Control de Línea & Packing",
-  "short_name": "Línea & Packing",
+  "name": "Control de línea",
+  "short_name": "Control línea",
   "description": "Segundas, pendientes y cuadre de packing. Funciona sin internet.",
   "id": "./",
   "start_url": "./",

@@ -1,12 +1,12 @@
 // ACTUALIZAR LA APP: cambia VERSION (ej. v1.0.1), sube los archivos a GitHub y listo.
 // Los usuarios verán el aviso "Hay una versión nueva · Actualizar".
 // Sus datos viven en localStorage del teléfono y NO se tocan al cambiar el caché.
-const VERSION = 'v1.6.0';
+const VERSION = 'v2.0.0';
 const CACHE = 'control-linea-' + VERSION;
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'logo.png', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => {})))));
 });
 
 self.addEventListener('activate', e => {

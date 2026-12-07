@@ -1,11 +1,11 @@
-# Control de Línea & Packing
+# Control de línea
 
 PWA para el piso de producción: perfil **Asistente** (segundas, producción por hora, paros, pendientes, avisos, checklist, resumen de turno) y perfil **Empacador** (calculadora de cajas, cuadre de lote, historial, reporte del día). Funciona sin internet.
 
 ## Publicar en GitHub (una sola vez)
 
 1. Crea una cuenta en https://github.com y presiona **New repository**. Nombre sugerido: `control-linea-packing`. Déjalo **Public**.
-2. Entra al repositorio → **Add file → Upload files**. Arrastra TODO el contenido de esta carpeta (`index.html`, `sw.js`, `manifest.webmanifest`, `logo.png`, `README.md`, `logo.png`, `icon-192.png` e `icon-512.png`, todos sueltos en la raíz, sin carpetas). Presiona **Commit changes**.
+2. Entra al repositorio → **Add file → Upload files**. Arrastra TODO el contenido de esta carpeta (`index.html`, `sw.js`, `manifest.webmanifest`, `README.md`, `icon-192.png` e `icon-512.png`, todos sueltos en la raíz, sin carpetas). Presiona **Commit changes**.
 3. Ve a **Settings → Pages**. En *Branch* elige `main` y carpeta `/ (root)` → **Save**.
 4. En 1–2 minutos aparece el enlace: `https://TU-USUARIO.github.io/control-linea-packing/`
 
