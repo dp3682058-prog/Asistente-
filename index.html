@@ -296,6 +296,7 @@ button:active{transform:scale(.97)}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important;padding:18px;color:#000;font-family:system-ui,sans-serif}#printArea table{width:100%;border-collapse:collapse;margin-bottom:12px}#printArea td,#printArea th{border:1px solid #999;padding:5px 8px;text-align:left}#printArea h1{font-size:20px}#printArea h2{font-size:15px;margin:14px 0 6px}}
 body{font-family:var(--ff,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}
 button,input,select,textarea{font-family:inherit}
+#gc{width:100%;display:block;border-radius:16px;touch-action:none;background:#eef1f9;aspect-ratio:3/4;box-shadow:inset 0 0 0 1px #14206b18}
 </style>
 </head>
 <body>
@@ -405,7 +406,7 @@ function render(){
   }
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===(TABOF[view]||view)));
   const m=$('#app');m.className='';void m.offsetWidth;m.className='enter';
-  ({home:vInicio,lineas:vLineas,lin:vLinea,seg:vSegundas,ret:vRetor,pend:vPend,rep:vRepo,his:vHis,mas:vMas,aju:vAju,calc:vCalc,cuadre:vCuadre,hist:vHist,hoy:vHoy})[view]();
+  ({home:vInicio,lineas:vLineas,lin:vLinea,seg:vSegundas,ret:vRetor,pend:vPend,rep:vRepo,his:vHis,mas:vMas,aju:vAju,game:vJuego,calc:vCalc,cuadre:vCuadre,hist:vHist,hoy:vHoy})[view]();
   post();tick();window.scrollTo(0,0);
 }
 function post(){
@@ -446,7 +447,7 @@ window.segAdd=(li,lo)=>{
   const fixed=!!(li&&lo),r=D.recent,Q={seg:{},ret:{}},X={seg:{t:'',q:0},ret:{t:'',q:0}};let mode='seg';
   sheet(`<h3>${fixed?'Línea '+esc(li)+' · Lote '+esc(lo):'Registrar segundas'}</h3>
   ${fixed?'':`<div class="row"><div><label>Línea</label><input id="a_li" value="${esc(segSel.linea||D.meta.linea||'')}"></div><div><label>Lote</label><input id="a_lo" placeholder="Ej. 79269651" inputmode="numeric" value="${esc(segSel.lote||'')}"></div></div>
-  <div class="chips">${[...new Set(['19','20','21',...r.linea])].slice(0,6).map(v=>`<button data-x="a_li" data-v="${esc(v)}">L${esc(v)}</button>`).join('')}${r.lote.slice(0,5).map(v=>`<button data-x="a_lo" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`}
+  <div class="chips">${allLines().slice(0,8).map(v=>`<button data-x="a_li" data-v="${esc(v)}">L${esc(v)}</button>`).join('')}${r.lote.slice(0,5).map(v=>`<button data-x="a_lo" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`}
   <div class="chips" style="margin-top:12px"><button id="m_s" class="on">Segundas</button><button id="m_r">Retornadas</button></div>
   <div id="a_g"></div>
   <label>Color <small>(opcional, para todas)</small></label><input id="a_c">
@@ -476,7 +477,7 @@ window.segAdd=(li,lo)=>{
     [['seg',D.seconds],['ret',D.returns]].forEach(([k,arr])=>{
       const ent=Object.entries(Q[k]).filter(([,q])=>q>0);if(X[k].t.trim()&&X[k].q>0)ent.push([X[k].t.trim(),X[k].q]);
       ent.forEach(([t,q])=>{arr.push({id:uid(),ts:t0,linea:L1,lote:O1,color:c,talla:t,qty:q});pushRecent('talla',t)})});
-    pushRecent('linea',L1);pushRecent('lote',O1);if(c)pushRecent('color',c);segOpen.add('L|'+L1);segOpen.add('O|'+L1+'|'+O1);D.meta.linea=segSel.linea=L1;segSel.lote=O1;save();buzz(30);
+    pushRecent('linea',L1);pushRecent('lote',O1);if(c)pushRecent('color',c);segOpen.add('L|'+L1);segOpen.add('O|'+L1+'|'+O1);D.meta.linea=segSel.linea=L1;segSel.lote=O1;if(!getLines().includes(L1))D.lines.push(L1);save();buzz(30);
     toast(`${tot('seg')} segundas${tot('ret')?' · '+tot('ret')+' retornadas':''} · Línea ${L1} · Lote ${O1}`);
     const y=scrollY;render();scrollTo(0,y);
     if(keep){Q.seg={};Q.ret={};X.seg={t:'',q:0};X.ret={t:'',q:0};$('#a_c').value='';draw()}else closeSheet();
@@ -727,10 +728,10 @@ if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone&&!localStorag
 const MARK='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14206b"/><rect x="17" y="13" width="30" height="40" rx="5" fill="#fff"/><rect x="25" y="9" width="14" height="9" rx="3" fill="#f6c61a"/><path d="M24 34l6 6 11-13" fill="none" stroke="#14206b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="24" y="46" width="16" height="3" rx="1.5" fill="#c9d3ff"/></svg>';
 Object.assign(ICO,{back:ic('<path d="M15 5l-7 7 7 7"/>'),next:ic('<path d="M9 5l7 7-7 7"/>'),lineas:ic('<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/>'),ret:ic('<path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/>'),pend:ic('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h6"/>'),mas:ic('<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>'),send:ic('<path d="M21 3L3 11l7 3 3 7zM10 14L21 3"/>'),user:ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),cal:ic('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),box:ic('<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 8v10l9 5 9-5V8"/>'),srch:ic('<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>'),gear:ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),info:ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>'),warn:ic('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>'),alert:ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16h.01"/>'),pen:ic('<path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/>')});
 TABS.A=[['home',ICO.home,'Inicio'],['lineas',ICO.lineas,'Líneas'],['rep',ICO.hoy,'Reportes'],['mas',ICO.mas,'Más']];
-const TABOF={lin:'lineas',seg:'lineas',ret:'mas',pend:'mas',his:'mas',aju:'mas'};
-let linQ='',curLin=null,pF='abiertos',pP='normal',retLi='19',retLo='',hisD='',hisQ='',hisT='todos',hisN=60,fo=false;
+const TABOF={lin:'lineas',seg:'lineas',ret:'mas',pend:'mas',his:'mas',aju:'mas',game:'mas'};
+let linQ='',curLin=null,pF='abiertos',pP='normal',retLi='',retLo='',hisD='',hisQ='',hisT='todos',hisN=60,fo=false;
 const LINES=['19','20','21'],cz=(li,lo)=>(D.closed||{})[li+'|'+lo],op2=k=>fo||segOpen.has(k)?' open':'';
-const allLines=()=>[...new Set([...LINES,...D.seconds.map(x=>x.linea),...(D.returns||[]).map(x=>x.linea)].filter(Boolean))].sort(numSort);
+const getLines=()=>D.lines||(D.lines=['19','20','21']),allLines=()=>[...new Set([...getLines(),...D.seconds.map(x=>x.linea),...(D.returns||[]).map(x=>x.linea)].filter(Boolean))].sort(numSort);
 const recAll=()=>D.seconds.map(x=>({...x,_k:'s'})).concat((D.returns||[]).map(x=>({...x,_k:'r'})));
 const onDay=(a,k)=>(a||[]).filter(x=>dayKey(x.ts)===k),isoVal=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const PH=(t,back,right)=>`<div class="ph"><button class="bk" onclick="goV('${back}')" aria-label="Volver">${ICO.back}</button><h2>${t}</h2><span class="phr">${right||''}</span></div>`;
@@ -739,7 +740,7 @@ const stBar=(a,b,c)=>`<div class="stats"><div class="stat y"><b data-count="${a}
 const rk=(n,v,r,max)=>`<div class="rk"><b>${esc(n)}</b><div class="bar"><i data-w="${max?v/max*100:0}"></i></div><span>${v}</span>${r?`<span class="tag warn">ret. ${r}</span>`:''}</div>`;
 function post3(){
   document.querySelectorAll('details[data-k]').forEach(d=>d.ontoggle=()=>{d.open?segOpen.add(d.dataset.k):segOpen.delete(d.dataset.k)});
-  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>b.dataset.act==='seg'?segGo(b.dataset.li,b.dataset.lo):cierraLote(b.dataset.li,b.dataset.lo));
+  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>b.dataset.act==='seg'?segGo(b.dataset.li,b.dataset.lo):b.dataset.act==='borra'?borraLote(b.dataset.li,b.dataset.lo):cierraLote(b.dataset.li,b.dataset.lo));
 }
 window.segGo=(li,lo)=>{segSel.linea=li;segSel.lote=lo;goV('seg')};
 window.openLin=li=>{curLin=li;view='lin';render()};
@@ -761,10 +762,12 @@ function lotBlock(li,lo,rs){
   ${cl?`<div class="kv"><span>Lote cerrado</span><small>${stamp(cl.ts)}${cl.nota?' · '+esc(cl.nota):''}</small></div>`:''}
   ${cl||lo==='-'?'':`<button class="g" style="width:100%;margin-top:8px" data-act="seg" data-li="${esc(li)}" data-lo="${esc(lo)}">Agregar al lote</button>`}
   ${lo==='-'?'':`<button class="${cl?'g':'y'}" style="width:100%;margin-top:8px" data-act="cierra" data-li="${esc(li)}" data-lo="${esc(lo)}">${cl?'Reabrir lote':'Cerrar lote'}</button>`}
+  ${lo==='-'?'':`<button class="r" style="width:100%;margin-top:8px" data-act="borra" data-li="${esc(li)}" data-lo="${esc(lo)}">Borrar lote</button>`}
   <details style="margin-top:8px"><summary class="tag" style="padding:5px 10px">Historial</summary>${rs.slice().sort((a,b)=>b.ts-a.ts).map(x=>`<div class="item"><div class="t"><b>${x.qty}</b> · ${x.talla?esc(x.talla):'retornada'}${x.color?' · '+esc(x.color):''}${x._r?' · <span class="tag warn">Retornada</span>':''}<small>${stamp(x.ts)}</small></div><button class="g" onclick="editSeg('${x.id}')">Editar</button><button class="r" onclick="delSeg('${x.id}')">×</button></div>`).join('')}</details></details>`}
 const lineBlock=(li,mli)=>{const los=Object.keys(mli).sort(numSort),all=[].concat(...los.map(o=>mli[o])),a=all.filter(x=>!x._r),r=all.filter(x=>x._r);
   return `<details class="card ln" data-k="L|${esc(li)}"${op2('L|'+li)}><summary class="mh"><b>Línea ${esc(li)}</b><span class="tag">${sum(a,'qty')} pzs${r.length?' · ret. '+sum(r,'qty'):''}</span></summary>${los.map(o=>lotBlock(li,o,mli[o])).join('')}</details>`};
 /* ---- Inicio ---- */
+function lineasTxt(){const l=allLines();return !l.length?'Sin líneas':l.length===1?'Línea '+l[0]:l.slice(0,-1).join(', ')+' y '+l[l.length-1]}
 function vInicio(){
   const k=today(),L=onDay(D.seconds,k),R=onDay(D.returns,k),m=byMod(wrap(L,R)),keys=[];Object.keys(m).forEach(l=>Object.keys(m[l]).forEach(o=>keys.push(o)));
   const pp=D.pend.filter(p=>!p.done).length,h=new Date().getHours(),sal=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches',on=navigator.onLine;
@@ -773,7 +776,7 @@ function vInicio(){
   $('#app').innerHTML=`<div class="hero2"><div class="hb"><div class="logo">${MARK}</div><b class="bn">Control de línea</b><button class="pf" onclick="openProfile()" aria-label="Perfil">${ICO.user}</button></div>
     <h1>${sal}, ${esc(D.name||'asistente')}</h1><p>${esc((D.profile&&D.profile.cargo)||'Asistente de línea')}</p>
     <div class="dc">${ICO.cal}<div><b>Jornada de hoy</b><small>${fmtDate(Date.now())}</small></div><span class="pill ${on?'':'off'}"><i></i>${on?'En línea':'Sin conexión'}</span></div></div>
-  <div class="tiles">${tile('t1','lineas','Líneas','19, 20 y 21','lineas','',0)}${tile('t2','box','Segundas','Registrar','seg','',1)}${tile('t3','ret','Retornadas','Anotar piezas','ret','',2)}${tile('t4','pend','Pendientes','Notas y avisos','pend',pp||'',3)}${tile('t5 wide','hoy','Reportes','Ver resumen y compartir','rep','',4)}</div>
+  <div class="tiles">${tile('t1','lineas','Líneas',lineasTxt(),'lineas','',0)}${tile('t2','box','Segundas','Registrar','seg','',1)}${tile('t3','ret','Retornadas','Anotar piezas','ret','',2)}${tile('t4','pend','Pendientes','Notas y avisos','pend',pp||'',3)}${tile('t5 wide','hoy','Reportes','Ver resumen y compartir','rep','',4)}</div>
   <h3 class="sec">Hoy</h3>${stBar(sum(L,'qty'),sum(R,'qty'),keys.length)}
   ${lt.length?`<div class="card"><h2>Resumen del día</h2>${lt.map(x=>rk('Línea '+x.l,x.q,x.r,mx)).join('')}</div>`:''}`;
 }
@@ -784,21 +787,23 @@ function vLineas(){
   const res=q?recAll().filter(x=>(String(x.lote)+' '+x.linea).toLowerCase().includes(q)):[],mm=byMod(wrap(res.filter(x=>x._k==='s'),res.filter(x=>x._k==='r')));
   $('#app').innerHTML=`${PH('Líneas','home')}
   <input id="lq" type="search" placeholder="Buscar línea o número de lote" value="${esc(linQ)}">
+  <button class="y" id="addL" style="width:100%;margin:6px 0 12px">Agregar línea</button>
   ${q?(Object.keys(mm).length?Object.keys(mm).sort(numSort).map(l=>lineBlock(l,mm[l])).join(''):'<div class="card"><small>Sin resultados.</small></div>')
   :allLines().map((l,i)=>{const[t,c]=lineStatus(l),lo=D.seconds.filter(x=>x.linea===l).sort((a,b)=>b.ts-a.ts)[0];
-    return `<button class="lc" style="--i:${i}" data-ol="${esc(l)}"><div class="ln2"><span>Línea</span><b>${esc(l)}</b></div><div class="lb"><small>Lote actual</small><b>${lo?esc(lo.lote):'-'}</b><span class="st ${c}"><i></i>${t}</span></div><u>${ICO.next}</u></button>`}).join('')+`<div class="note">${ICO.info}<span>Selecciona una línea para ver los detalles del lote.</span></div>`}`;
-  document.querySelectorAll('[data-ol]').forEach(b=>b.onclick=()=>openLin(b.dataset.ol));
+    return `<button class="lc" style="--i:${i}" data-ol="${esc(l)}"><div class="ln2"><span>Línea</span><b>${esc(l)}</b></div><div class="lb"><small>Lote actual</small><b>${lo?esc(lo.lote):'-'}</b><span class="st ${c}"><i></i>${t}</span></div><u>${ICO.next}</u></button>`}).join('')+`<div class="note">${ICO.info}<span>${allLines().length?'Selecciona una línea para ver los detalles del lote.':'No hay líneas. Toca Agregar línea para crear una.'}</span></div>`}`;
+  document.querySelectorAll('[data-ol]').forEach(b=>b.onclick=()=>openLin(b.dataset.ol));$('#addL').onclick=addLinea;
   const lq=$('#lq');lq.oninput=()=>{linQ=lq.value;render();const n=$('#lq');n.focus();n.setSelectionRange(n.value.length,n.value.length)};post3();
 }
 function vLinea(){
-  fo=false;const li=curLin||'19',f=D.meta.segF==='todo'?'todo':'hoy',k=today(),flt=a=>(a||[]).filter(x=>x.linea===li&&(f==='todo'||dayKey(x.ts)===k)),L=flt(D.seconds),R=flt(D.returns),m=byMod(wrap(L,R))[li]||{},los=Object.keys(m).sort(numSort),ab=los.filter(o=>!cz(li,o)),ce=los.filter(o=>cz(li,o));
+  fo=false;const li=curLin||allLines()[0]||'',f=D.meta.segF==='todo'?'todo':'hoy',k=today(),flt=a=>(a||[]).filter(x=>x.linea===li&&(f==='todo'||dayKey(x.ts)===k)),L=flt(D.seconds),R=flt(D.returns),m=byMod(wrap(L,R))[li]||{},los=Object.keys(m).sort(numSort),ab=los.filter(o=>!cz(li,o)),ce=los.filter(o=>cz(li,o));
   $('#app').innerHTML=`${PH('Línea '+esc(li),'lineas')}
   <div class="card"><div class="chips"><button class="${f==='hoy'?'on':''}" data-f="hoy">Hoy</button><button class="${f==='todo'?'on':''}" data-f="todo">Historial completo</button></div>
     <button class="y" style="width:100%;margin-top:6px" data-act="seg" data-li="${esc(li)}" data-lo="">Agregar lote</button></div>
   ${stBar(sum(L,'qty'),sum(R,'qty'),los.filter(o=>o!=='-').length)}
   <h3 class="sec">Lotes abiertos (${ab.length})</h3>${ab.length?`<div class="card">${ab.map(o=>lotBlock(li,o,m[o])).join('')}</div>`:'<div class="card"><small>No hay lotes abiertos.</small></div>'}
-  <h3 class="sec">Lotes cerrados (${ce.length})</h3>${ce.length?`<div class="card">${ce.map(o=>lotBlock(li,o,m[o])).join('')}</div>`:'<div class="card"><small>No hay lotes cerrados.</small></div>'}`;
-  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{D.meta.segF=b.dataset.f;save();render()});post3();
+  <h3 class="sec">Lotes cerrados (${ce.length})</h3>${ce.length?`<div class="card">${ce.map(o=>lotBlock(li,o,m[o])).join('')}</div>`:'<div class="card"><small>No hay lotes cerrados.</small></div>'}
+  <button class="r" id="delL" style="width:100%;margin:6px 0 12px">Borrar línea ${esc(li)}</button>`;
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{D.meta.segF=b.dataset.f;save();render()});$('#delL').onclick=()=>borraLinea(li);post3();
 }
 /* ---- Segundas ---- */
 function vSegundas(){
@@ -815,6 +820,7 @@ function vSegundas(){
 window.cierraAct=()=>{const L=(($('#a_li')||{}).value||'').trim(),O=(($('#a_lo')||{}).value||'').trim();if(!L||!O)return toast('Escribe línea y lote');if(!D.seconds.some(x=>x.linea===L&&x.lote===O))return toast('Ese lote aún no tiene registros');cierraLote(L,O)};
 /* ---- Retornadas ---- */
 function vRetor(){
+  if(!allLines().includes(retLi))retLi=allLines()[0]||'';
   const R=D.returns||[],k=today(),f=D.meta.retF==='todo'?'todo':'hoy',sh=(f==='todo'?R:onDay(R,k)).slice().sort((a,b)=>b.ts-a.ts);
   $('#app').innerHTML=`${PH('Retornadas','home')}
   <div class="card ctr"><div class="big">${ICO.ret}</div><h3 style="margin:0;color:var(--navy)">Anotar cantidad</h3><small>Solo se registra, no se revisa</small>
@@ -907,9 +913,111 @@ function vHis(){
   $('#hd').onchange=e=>{hisD=e.target.value;hisN=60;render()};const hx=$('#hx');if(hx)hx.onclick=()=>{hisD='';render()};
   document.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{hisT=b.dataset.ht;hisN=60;render()});const hm=$('#hm');if(hm)hm.onclick=()=>{hisN+=60;render()};
 }
+/* ---- PIN, borrar y agregar líneas ---- */
+const PK='clp_pin',pinCfg=()=>{try{return JSON.parse(localStorage.getItem(PK))}catch(e){return null}};
+async function pinSet(pin){const salt=b64(crypto.getRandomValues(new Uint8Array(16)));localStorage.setItem(PK,JSON.stringify({salt,hash:await kdf(pin,salt)}))}
+async function pinOk(pin){const c=pinCfg();return !!c&&await kdf(pin,c.salt)===c.hash}
+async function pinForgot(){const L=lockCfg();let ok=false;if(L){const pw=prompt('Escribe la contraseña de la aplicación para restablecer el PIN');ok=pw!=null&&await chkPw(pw)}else ok=confirm('¿Restablecer el PIN?');
+  if(ok){localStorage.removeItem(PK);closeSheet();toast('PIN eliminado. Crea uno nuevo en Ajustes');if(view==='aju')render()}else toast('No se restableció')}
+function askPin(msg,cb){
+  if(!pinCfg()){sheet(`<h3>Falta crear el PIN</h3><small>Para borrar líneas o lotes primero crea tu PIN en Ajustes.</small><button class="y" style="width:100%;margin-top:14px" id="pn_go">Ir a Ajustes</button><button class="g" style="width:100%;margin-top:8px" id="pn_x">Cancelar</button>`);$('#pn_go').onclick=()=>{closeSheet();goV('aju')};$('#pn_x').onclick=closeSheet;return}
+  sheet(`<h3>Ingresa tu PIN</h3><small>${esc(msg)} No se puede deshacer.</small><input id="pn_i" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="text-align:center;font-size:24px;letter-spacing:8px;margin-top:12px">
+  <button class="y" id="pn_ok" style="width:100%;margin-top:12px">Confirmar</button><button class="g" id="pn_x" style="width:100%;margin-top:8px">Cancelar</button><button class="g" id="pn_f" style="width:100%;margin-top:8px;font-size:13px">Olvidé mi PIN</button>`);
+  const go=async()=>{if(await pinOk($('#pn_i').value)){closeSheet();cb()}else{toast('PIN incorrecto');buzz(100);$('#pn_i').value=''}};
+  $('#pn_ok').onclick=go;$('#pn_i').onkeydown=e=>{if(e.key==='Enter')go()};$('#pn_x').onclick=closeSheet;$('#pn_f').onclick=pinForgot;setTimeout(()=>{const e=$('#pn_i');e&&e.focus()},150)}
+function bindPin(){const g=i=>document.getElementById(i),on=(i,f)=>{const e=g(i);if(e)e.onclick=f};
+  on('pn_mk',async()=>{const a=g('pn_a').value;if(!/^\d{4,6}$/.test(a))return toast('El PIN debe tener de 4 a 6 números');if(a!==g('pn_b').value)return toast('Los PIN no coinciden');if(!(window.crypto&&crypto.subtle))return toast('Necesita abrir la app con https');await pinSet(a);toast('PIN guardado');render()});
+  on('pn_ch',()=>askPin('Ingresa tu PIN actual.',()=>{localStorage.removeItem(PK);render();toast('Crea tu nuevo PIN')}));
+  on('pn_rm',()=>askPin('Ingresa tu PIN para quitarlo.',()=>{localStorage.removeItem(PK);render();toast('PIN quitado')}))}
+window.borraLote=(li,lo)=>{const n=D.seconds.filter(x=>x.linea===li&&x.lote===lo).length+(D.returns||[]).filter(x=>x.linea===li&&x.lote===lo).length;
+  askPin(`Se borrará el lote ${lo} de la línea ${li} con sus ${n} registros.`,()=>{D.seconds=D.seconds.filter(x=>!(x.linea===li&&x.lote===lo));D.returns=(D.returns||[]).filter(x=>!(x.linea===li&&x.lote===lo));if(D.closed)delete D.closed[li+'|'+lo];save();buzz(40);toast('Lote borrado');render()})};
+window.borraLinea=li=>{const n=D.seconds.filter(x=>x.linea===li).length+(D.returns||[]).filter(x=>x.linea===li).length;
+  askPin(`Se borrará la línea ${li} con todos sus lotes y ${n} registros.`,()=>{D.seconds=D.seconds.filter(x=>x.linea!==li);D.returns=(D.returns||[]).filter(x=>x.linea!==li);Object.keys(D.closed||{}).forEach(k=>{if(k.split('|')[0]===li)delete D.closed[k]});D.lines=getLines().filter(x=>x!==li);if(D.meta.linea===li)D.meta.linea='';if(segSel.linea===li){segSel.linea='';segSel.lote=''}if(retLi===li)retLi='';save();buzz(40);toast('Línea borrada');goV('lineas')})};
+window.addLinea=()=>{sheet(`<h3>Agregar línea</h3><label>Número o nombre de la línea</label><input id="nl" placeholder="Ej. 22" maxlength="12"><button class="y" id="nl_ok" style="width:100%;margin-top:12px">Guardar línea</button><button class="g" id="nl_x" style="width:100%;margin-top:8px">Cancelar</button>`);
+  $('#nl_ok').onclick=()=>{const v=$('#nl').value.trim();if(!v)return toast('Escribe la línea');if(allLines().includes(v))return toast('Esa línea ya existe');getLines().push(v);save();closeSheet();toast('Línea '+v+' agregada');render()};$('#nl_x').onclick=closeSheet;setTimeout(()=>{const e=$('#nl');e&&e.focus()},150)};
+/* ---- Juego: Atrapa prendas ---- */
+const GM={raf:0},SIL=[[-.5,-.5],[-.2,-.55],[.2,-.55],[.5,-.5],[.78,-.12],[.52,.04],[.38,-.1],[.38,.55],[-.38,.55],[-.38,-.1],[-.52,.04],[-.78,-.12]];
+function vJuego(){
+  const snd=D.meta.snd!==false;
+  $('#app').innerHTML=`${PH('Atrapa prendas','mas')}
+  <div class="card gm"><div class="stats" style="margin:0 0 10px"><div class="stat y"><b id="g_s">0</b><span>Puntos</span></div><div class="stat r"><b id="g_l">3</b><span>Vidas</span></div><div class="stat"><b id="g_b">${D.meta.best||0}</b><span>Mejor</span></div></div>
+    <canvas id="gc"></canvas>
+    <div class="row" style="margin-top:10px"><button class="y" id="g_go">Jugar</button><button class="g" id="g_ps">Pausa</button><button class="g" id="g_sn">Sonido: ${snd?'Sí':'No'}</button></div></div>`;
+  startGame();
+}
+function startGame(){
+  const cv=$('#gc'),cx=cv.getContext('2d'),W=360,H=480,dpr=Math.min(2,window.devicePixelRatio||1),cols=['#2740b8','#16a34a','#e03e3e','#8b5cf6','#0ea5e9','#f97316'];
+  cancelAnimationFrame(GM.raf);
+  const fresh=()=>({sc:0,lv:3,lvl:1,items:[],ps:[],tx:[],sp:.6,streak:0});
+  let S=fresh(),st='ready',cd=0,mx=W/2,bx=W/2,last=0,ac=null,banner=0,bg=0,msg='';GM.get=()=>S;
+  const setSt=x=>{st=x;const b=$('#g_ps');if(b)b.textContent=st==='pause'?'Continuar':'Pausa'};
+  const beep=(f,d,t)=>{if(D.meta.snd===false)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}};
+  const upd=()=>{const a=$('#g_s'),b=$('#g_l');if(a){a.textContent=S.sc;b.textContent=S.lv}};
+  const begin=()=>{S=fresh();banner=0;setSt('count');cd=3;upd();const g=$('#g_go');if(g)g.textContent='Reiniciar';beep(440,.12)};
+  const mv=e=>{mx=Math.max(48,Math.min(W-48,e.offsetX/(cv.offsetWidth||W)*W))};
+  cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}mv(e);if(st==='ready'||st==='over')begin();else if(st==='pause')setSt('play')};cv.onpointermove=mv;
+  $('#g_go').onclick=begin;
+  $('#g_ps').onclick=()=>{if(st==='play')setSt('pause');else if(st==='pause')setSt('play')};
+  $('#g_sn').onclick=e=>{D.meta.snd=D.meta.snd===false;save();e.target.textContent='Sonido: '+(D.meta.snd===false?'No':'Sí')};
+  const burst=(x,y,c)=>{for(let i=0;i<16;i++)S.ps.push({x,y,vx:(Math.random()-.5)*240,vy:-Math.random()*220,l:.65,c})};
+  const say=(x,y,t,c)=>S.tx.push({x,y,t,c,l:1});
+  const spawn=()=>{const r=Math.random(),bad=r<Math.min(.4,.15+S.lvl*.04),gold=!bad&&r>.94;S.items.push({x:34+Math.random()*(W-68),y:-34,v:110+S.lvl*26+Math.random()*40,s:36+Math.random()*8,c:cols[Math.random()*cols.length|0],k:bad?1:gold?2:0,r:(Math.random()-.5)*.8,a:Math.random()*6})};
+  const end=()=>{setSt('over');msg='';if(S.sc>(D.meta.best||0)){D.meta.best=S.sc;save();msg='Nuevo récord'}const b=$('#g_b');if(b)b.textContent=D.meta.best||0;const g=$('#g_go');if(g)g.textContent='Jugar otra vez';buzz([80,60,80]);beep(180,.4,'sawtooth')};
+  const step=dt=>{
+    if(st==='count'){cd-=dt;if(cd<=0)setSt('play');return}
+    if(st!=='play')return;
+    bg=(bg+dt*50)%48;bx+=(mx-bx)*Math.min(1,dt*14);
+    const nl=1+Math.floor(S.sc/15);if(nl>S.lvl){S.lvl=nl;banner=1.6;beep(660,.2)}
+    S.sp-=dt;if(S.sp<=0){S.sp=Math.max(.36,1.05-S.lvl*.09);spawn()}
+    const by=H-78;
+    S.items.forEach(it=>{it.y+=it.v*dt;it.a+=it.r*dt;
+      if(!it.dead&&it.y+it.s*.45>=by&&it.y<by+30&&Math.abs(it.x-bx)<50+it.s*.25){it.dead=1;
+        if(it.k===1){S.lv--;S.streak=0;burst(it.x,by,'#e03e3e');say(it.x,by-24,'Segunda','#e03e3e');buzz(60);beep(160,.25,'square');if(S.lv<=0)end()}
+        else{const v=it.k===2?5:1;S.sc+=v;S.streak++;burst(it.x,by,it.k===2?'#f6c61a':'#14206b');say(it.x,by-24,'+'+v,it.k===2?'#c58200':'#14206b');beep(it.k===2?880:520,.1);
+          if(S.streak%5===0){S.sc+=3;say(bx,by-56,'Combo +3','#16a34a');beep(740,.15)}buzz(8)}
+        upd()}
+      else if(it.y>H+44){it.dead=1;if(it.k!==1)S.streak=0}});
+    S.items=S.items.filter(i=>!i.dead)};
+  const sil=s=>{cx.beginPath();SIL.forEach(([u,v],i)=>i?cx.lineTo(u*s,v*s):cx.moveTo(u*s,v*s));cx.closePath()};
+  const shirt=(x,y,s,c,k,a)=>{cx.save();cx.translate(x,y);cx.rotate(Math.sin(a)*.22);
+    cx.shadowColor='#14206b40';cx.shadowBlur=8;cx.shadowOffsetY=3;sil(s);cx.fillStyle=k===1?'#a9aebf':k===2?'#f6c61a':c;cx.fill();cx.shadowColor='transparent';
+    cx.save();sil(s);cx.clip();cx.fillStyle='#ffffff2e';cx.fillRect(-s,-s,s*.95,s*2);cx.fillStyle='#00000014';cx.fillRect(s*.1,-s,s,s*2);cx.restore();
+    cx.beginPath();cx.ellipse(0,-s*.53,s*.2,s*.13,0,0,Math.PI);cx.fillStyle='#00000030';cx.fill();
+    cx.strokeStyle='#00000022';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-s*.38,-s*.1);cx.lineTo(-s*.38,s*.55);cx.moveTo(s*.38,-s*.1);cx.lineTo(s*.38,s*.55);cx.stroke();
+    sil(s);cx.lineWidth=k===1?2.5:1.5;cx.strokeStyle=k===1?'#e03e3e':'#ffffffaa';if(k===1)cx.setLineDash([5,4]);cx.stroke();cx.setLineDash([]);
+    if(k===1){cx.strokeStyle='#e03e3e';cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(-s*.24,s*.06);cx.lineTo(s*.24,s*.46);cx.moveTo(s*.24,s*.06);cx.lineTo(-s*.24,s*.46);cx.stroke();
+      cx.fillStyle='#e03e3e';cx.beginPath();cx.arc(s*.45,-s*.46,s*.2,0,7);cx.fill();cx.fillStyle='#fff';cx.font='bold '+Math.round(s*.28)+'px system-ui,sans-serif';cx.textAlign='center';cx.fillText('!',s*.45,-s*.36)}
+    if(k===2){cx.fillStyle='#fff';cx.beginPath();const px=s*.42,py=-s*.46,r=s*.2;cx.moveTo(px,py-r);cx.quadraticCurveTo(px,py,px+r,py);cx.quadraticCurveTo(px,py,px,py+r);cx.quadraticCurveTo(px,py,px-r,py);cx.quadraticCurveTo(px,py,px,py-r);cx.fill()}
+    cx.restore()};
+  const card=(h,w)=>{cx.fillStyle='#0a1240e6';cx.beginPath();cx.roundRect?cx.roundRect(W/2-w/2,H/2-h/2,w,h,22):cx.rect(W/2-w/2,H/2-h/2,w,h);cx.fill()};
+  const txt=(t,x,y,sz,c,b,al)=>{cx.fillStyle=c;cx.font=(b?'bold ':'')+sz+'px system-ui,sans-serif';cx.textAlign=al||'center';cx.fillText(t,x,y)};
+  const draw=()=>{
+    const cw=cv.offsetWidth||W;if(cv.width!==Math.round(cw*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(cw*4/3*dpr)}cx.setTransform(cv.width/W,0,0,cv.width/W,0,0);
+    const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f3f5fc');g.addColorStop(1,'#d3dcff');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    cx.strokeStyle='#14206b10';cx.lineWidth=1;for(let i=-1;i<11;i++){const y=i*48+bg;cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+    S.items.forEach(i=>shirt(i.x,i.y,i.s,i.c,i.k,i.a));
+    const by=H-78;cx.fillStyle='#14206b22';cx.beginPath();cx.ellipse(bx,by+50,50,7,0,0,7);cx.fill();
+    const bg2=cx.createLinearGradient(0,by,0,by+44);bg2.addColorStop(0,'#ffd84d');bg2.addColorStop(1,'#e0a800');cx.fillStyle=bg2;cx.strokeStyle='#14206b';cx.lineWidth=3;cx.lineJoin='round';
+    cx.beginPath();cx.moveTo(bx-50,by);cx.lineTo(bx+50,by);cx.lineTo(bx+38,by+44);cx.lineTo(bx-38,by+44);cx.closePath();cx.fill();cx.stroke();
+    cx.strokeStyle='#14206b55';cx.lineWidth=1.5;for(let i=-30;i<=30;i+=12){cx.beginPath();cx.moveTo(bx+i*1.2,by+5);cx.lineTo(bx+i,by+42);cx.stroke()}cx.beginPath();cx.moveTo(bx-46,by+22);cx.lineTo(bx+46,by+22);cx.stroke();
+    cx.fillStyle='#14206b';cx.fillRect(bx-54,by-6,108,8);
+    S.ps.forEach(p=>{p.x+=p.vx/60;p.y+=p.vy/60;p.vy+=9;p.l-=1/60;cx.globalAlpha=Math.max(0,p.l/.65);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,5,5)});S.ps=S.ps.filter(p=>p.l>0);cx.globalAlpha=1;
+    S.tx.forEach(t=>{t.y-=.7;t.l-=1/60;cx.globalAlpha=Math.max(0,t.l);txt(t.t,t.x,t.y,20,t.c,1)});S.tx=S.tx.filter(t=>t.l>0);cx.globalAlpha=1;
+    if(st==='play'||st==='pause'||st==='count')txt('Nivel '+S.lvl,14,24,15,'#14206b',1,'left')
+    if(banner>0){banner-=1/60;cx.globalAlpha=Math.min(1,banner);txt('Nivel '+S.lvl,W/2,H/2-60,34,'#14206b',1);cx.globalAlpha=1}
+    if(st==='ready'){card(250,310);txt('Atrapa prendas',W/2,H/2-82,26,'#fff',1);
+      shirt(86,H/2-30,34,'#2740b8',0,0);txt('Atrápala: +1 punto',118,H/2-24,15,'#fff',0,'left');
+      shirt(86,H/2+20,34,'#2740b8',1,0);txt('Esquívala: pierdes 1 vida',118,H/2+26,15,'#fff',0,'left');
+      shirt(86,H/2+70,34,'#2740b8',2,0);txt('Dorada: +5 puntos',118,H/2+76,15,'#fff',0,'left');txt('Toca para jugar',W/2,H/2+112,18,'#f6c61a',1)}
+    if(st==='count'){card(140,200);txt(String(Math.ceil(cd)),W/2,H/2+22,72,'#f6c61a',1)}
+    if(st==='pause'){card(130,260);txt('Pausa',W/2,H/2-6,30,'#fff',1);txt('Toca para continuar',W/2,H/2+30,16,'#f6c61a')}
+    if(st==='over'){card(220,290);txt('Fin del juego',W/2,H/2-62,26,'#fff',1);txt('Puntos: '+S.sc,W/2,H/2-18,22,'#f6c61a',1);txt('Nivel alcanzado: '+S.lvl,W/2,H/2+14,16,'#fff');txt(msg||'Mejor: '+(D.meta.best||0),W/2,H/2+44,16,msg?'#7ee0a0':'#c9d3ff',1);txt('Toca para jugar otra vez',W/2,H/2+84,16,'#f6c61a',1)}};
+  const frame=ts=>{if($('#gc')!==cv)return;GM.raf=requestAnimationFrame(frame);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(document.hidden&&st==='play')setSt('pause');step(dt);draw()};
+  GM.raf=requestAnimationFrame(frame);
+}
 /* ---- Más y ajustes ---- */
 function vMas(){
-  const rows=[['seg','box','Segundas','Registrar y consultar'],['ret','ret','Retornadas','Anotar piezas retornadas'],['pend','pend','Pendientes','Notas y avisos'],['his','srch','Historial y búsqueda','Registros anteriores'],['aju','gear','Ajustes y respaldo','Letra, respaldo y datos']];
+  const rows=[['seg','box','Segundas','Registrar y consultar'],['ret','ret','Retornadas','Anotar piezas retornadas'],['pend','pend','Pendientes','Notas y avisos'],['his','srch','Historial y búsqueda','Registros anteriores'],['aju','gear','Ajustes y respaldo','Letra, respaldo y datos'],['game','box','Atrapa prendas','Un juego para descansar']];
   $('#app').innerHTML=`${PH('Más','home')}`+rows.map(([v,i,t,s],n)=>`<button class="mn" style="--i:${n}" onclick="goV('${v}')"><span class="mi">${ICO[i]}</span><span><b>${t}</b><small>${s}</small></span><u>${ICO.next}</u></button>`).join('')
   +`<button class="mn" style="--i:5" onclick="openProfile()"><span class="mi">${ICO.user}</span><span><b>Perfil y seguridad</b><small>Datos, contraseña y huella</small></span><u>${ICO.next}</u></button>`
   +(D.packMode?`<button class="mn" style="--i:6" onclick="setRole('E')"><span class="mi">${ICO.box}</span><span><b>Modo empacador</b><small>Cambiar a calculadora y cuadre</small></span><u>${ICO.next}</u></button>`:'');
@@ -920,9 +1028,12 @@ function applyUI(){const u=D.ui||(D.ui={size:1,font:'std'});document.body.style.
 function vAju(){const u=D.ui||(D.ui={size:1,font:'std'});
   $('#app').innerHTML=`${PH('Ajustes','mas')}<div class="card"><h2>Apariencia</h2><label>Tamaño de letra</label><div class="chips big">${SIZES_UI.map(([n,v])=>`<button class="${u.size===v?'on':''}" data-us="${v}">${n}</button>`).join('')}</div>
     <label>Tipografía</label><div class="chips big">${Object.entries(FONTS).map(([k,v])=>`<button class="${u.font===k?'on':''}" data-uf="${k}" style="font-family:${v[1].replace(/"/g,"'")}">${v[0]}</button>`).join('')}</div>
-    <div class="note"><span>Así se verá el texto: Línea 19 · Lote 79269651 · 73 pzs</span></div></div>${settingsCard()}`;
+    <div class="note"><span>Así se verá el texto: Línea 19 · Lote 79269651 · 73 pzs</span></div></div>
+  <div class="card"><h2>PIN para borrar</h2><small>Protege el borrado de líneas y lotes.</small>
+    ${pinCfg()?`<div class="kv" style="margin-top:8px"><span>PIN</span><span class="tag ok">Activo</span></div><div class="row" style="margin-top:8px"><button class="g" id="pn_ch">Cambiar PIN</button><button class="r" id="pn_rm">Quitar PIN</button></div>`
+    :`<label>Crear PIN (4 a 6 números)</label><input id="pn_a" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><label>Repetir PIN</label><input id="pn_b" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><button class="y" id="pn_mk" style="width:100%;margin-top:10px">Guardar PIN</button>`}</div>${settingsCard()}`;
   document.querySelectorAll('[data-us]').forEach(b=>b.onclick=()=>{D.ui.size=+b.dataset.us;save();applyUI();render()});
-  document.querySelectorAll('[data-uf]').forEach(b=>b.onclick=()=>{D.ui.font=b.dataset.uf;save();applyUI();render()});bindSettings()}
+  document.querySelectorAll('[data-uf]').forEach(b=>b.onclick=()=>{D.ui.font=b.dataset.uf;save();applyUI();render()});bindPin();bindSettings()}
 
 /* ============ PWA / ACTUALIZACIONES ============ */
 if('serviceWorker'in navigator){
